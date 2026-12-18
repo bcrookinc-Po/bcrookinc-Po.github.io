@@ -105,7 +105,7 @@ table.hm td.tot{font-weight:600;border:1px solid var(--line)}
 .num{font-family:'JetBrains Mono',monospace;color:var(--oro);font-size:.85rem}
 
 /* servicios */
-.serv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.serv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:960px){.serv{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.serv{grid-template-columns:1fr}}
 .serv h3{font-size:1rem;margin-bottom:.4rem}
@@ -166,6 +166,21 @@ footer p+p{margin-top:8px}
 .calc .res small{color:var(--dim)}
 .calc .nota{padding:0 16px}
 .nota{font-size:.78rem;color:var(--mute);margin-top:10px}
+/* servicios e indicadores */
+.serv .ico{width:38px;height:38px;border-radius:10px;background:var(--bg3);color:var(--oro);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:12px}
+.serv ul{list-style:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.serv li{font-size:.84rem;color:var(--dim);padding:3px 0 3px 18px;position:relative}
+.serv li::before{content:'';position:absolute;left:2px;top:.7em;width:7px;height:7px;border-radius:2px;background:var(--ver);transform:rotate(45deg)}
+.chip{display:inline-block;font-size:.7rem;letter-spacing:.06em;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:2px 9px;margin:0 6px 10px 0}
+.ind-dest{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;margin-bottom:16px}
+.ind-dest img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.ind-dest p{color:var(--dim);font-size:.92rem}
+.ind-dest .mini{font-size:.78rem;color:var(--mute);margin-top:8px}
+@media(max-width:820px){.ind-dest{grid-template-columns:1fr}}
+.ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.ind-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.ind-grid{grid-template-columns:1fr}}
+.ind-grid p{color:var(--dim);font-size:.9rem}
 /* animaciones */
 .hero{position:relative;overflow:hidden}
 .hero .wrap{position:relative;z-index:1}
@@ -199,6 +214,7 @@ footer p+p{margin-top:8px}
     <li><a href="#bots">Bots</a></li>
     <li><a href="#medimos">Cómo medimos</a></li>
     <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#indicadores">Indicadores</a></li>
     <li><a href="#mercado">Mercado</a></li>
   </ul>
   <a class="btn btn-oro" href="#contacto">Contacto</a>
@@ -261,12 +277,44 @@ footer p+p{margin-top:8px}
   <h2>En qué te podemos ayudar</h2>
   <p class="lead">Trabajamos con traders, gestores e introducing brokers. El precio depende del alcance y del tamaño de la cuenta: consultanos.</p>
   <div class="serv">
-    <div class="card"><h3>Bot a medida</h3><p>Tu estrategia convertida en un EA para MT5, con backtest honesto antes de programar de más.</p></div>
-    <div class="card"><h3>Bots probados</h3><p>Licencia de nuestros bots con el set ajustado a tu cuenta, tu bróker y tu riesgo.</p></div>
-    <div class="card"><h3>Diagnóstico de operativa</h3><p>Analizamos tu historial de MT5 y tu forma de operar: técnica, riesgo, estrategia y psicotrading. Te mostramos qué te suma y qué te resta.</p></div>
-    <div class="card"><h3>Auditoría de un EA</h3><p>¿Compraste un bot? Lo pasamos por ticks reales, otros años y otro bróker, y te contamos qué encontramos.</p></div>
+    <div class="card"><div class="ico">⚙</div><h3>Bot a medida</h3><p>Tu estrategia convertida en un EA para MT5. Primero la medimos con datos reales; si no tiene ventaja, te lo decimos antes de programar de más.</p>
+      <ul><li>Lógica en MQL5 con gestión de riesgo</li><li>Backtest con ticks reales y otros años</li><li>Set ajustado a tu bróker</li></ul></div>
+    <div class="card"><div class="ico">▲</div><h3>Bots probados</h3><p>Licencia de nuestros bots (DAX, Nasdaq, oro, cripto) con el set ajustado a tu cuenta, tu bróker y tu riesgo.</p>
+      <ul><li>Informe completo mes a mes</li><li>Instalación acompañada</li><li>Seguimiento contra el backtest</li></ul></div>
+    <div class="card"><div class="ico">◎</div><h3>Indicadores a medida</h3><p>Indicadores para MT5 y TradingView que muestran lo que vos mirás a mano, con alertas cuando se cumple tu condición.</p>
+      <ul><li>MQL5 y Pine Script</li><li>Alertas al celular o Telegram</li><li>Paneles multi-temporalidad</li></ul></div>
+    <div class="card"><div class="ico">✚</div><h3>Diagnóstico de operativa</h3><p>Analizamos tu historial de MT5 y tu forma de operar: técnica, riesgo, estrategia y psicotrading. Te mostramos qué te suma y qué te resta.</p>
+      <ul><li>Historial operación por operación</li><li>Riesgo real por operación y por día</li><li>Plan concreto de mejora</li></ul></div>
+    <div class="card"><div class="ico">⌕</div><h3>Auditoría de un EA</h3><p>¿Compraste un bot? Lo pasamos por ticks reales, otros años y otro bróker, y te contamos qué encontramos, aunque no sea lo que esperabas.</p>
+      <ul><li>Años buenos y malos</li><li>Robustez de parámetros</li><li>Riesgo de quiebra</li></ul></div>
+    <div class="card"><div class="ico">↻</div><h3>Optimización y mantenimiento</h3><p>Revisamos un sistema que ya usás: costos, horarios, stops, riesgo. Y lo acompañamos 3 o 6 meses en la cuenta.</p>
+      <ul><li>Comparación demo contra backtest</li><li>Ajustes con validación fuera de muestra</li><li>Reporte mensual</li></ul></div>
   </div>
   <div class="pasos"><span><b>1</b>Probamos la idea</span><span><b>2</b>Construimos el bot</span><span><b>3</b>Demo y ajuste</span><span><b>4</b>Mantenimiento de 3 o 6 meses</span></div>
+</div></section>
+
+<section id="indicadores"><div class="wrap">
+  <div class="tag">Indicadores y herramientas</div>
+  <h2>Lo que usamos todos los días</h2>
+  <p class="lead">Herramientas propias para MetaTrader 5 y TradingView. Las usamos en nuestra operativa y se pueden adaptar a la tuya. Ninguna es una señal mágica: muestran información, la decisión sigue siendo tuya o de tu sistema.</p>
+  <div class="ind-dest card">
+    <img src="img/escaner_mt5.png" alt="Panel escáner de EA Trading Solution en MetaTrader 5: tendencia por temporalidad, RSI, ATR y spread de 11 activos" loading="lazy" width="800" height="470">
+    <div>
+      <span class="chip">MT5</span>
+      <h3>Escáner multi-activo</h3>
+      <p>Un panel con oro, pares, índices y cripto: tendencia en M15, H1, H4 y D1, cruces y rupturas recientes, RSI, volatilidad diaria y spread. Un clic abre el gráfico del activo.</p>
+      <p class="mini">Captura real del panel en MetaTrader 5.</p>
+    </div>
+  </div>
+  <div class="ind-grid">
+    <div class="card"><span class="chip">MT5</span><span class="chip">TradingView</span><h3>CVD y flujo de órdenes</h3><p>Delta de volumen acumulado y perfil del CVD: quién empuja realmente cada movimiento y dónde hay absorción.</p></div>
+    <div class="card"><span class="chip">MT5</span><h3>Volume Profile anclado</h3><p>Perfil de volumen desde el punto que elijas, con POC y zona de valor, para ubicar niveles con volumen detrás.</p></div>
+    <div class="card"><span class="chip">MT5</span><span class="chip">TradingView</span><h3>Calculadora de riesgo</h3><p>Arrastrás el stop en el gráfico y te dice el lote exacto para arriesgar el % que elegiste, en cualquier activo.</p></div>
+    <div class="card"><span class="chip">MT5</span><h3>Visualizador de operaciones</h3><p>Dibuja cada operación con su entrada, stop y objetivos en R, para revisar el historial a ojo y encontrar errores.</p></div>
+    <div class="card"><span class="chip">TradingView</span><h3>Confluencia multi-temporalidad</h3><p>Panel con el sesgo de M5, M15, H1 y H4, estructura (BOS / CHoCH) y zonas de interés en una sola vista.</p></div>
+    <div class="card"><span class="chip">TradingView</span><h3>Alertas a medida</h3><p>Tu condición convertida en alerta: cruces, rupturas, niveles redondos o lo que mires a mano, directo al celular.</p></div>
+  </div>
+  <p class="nota">¿Querés alguna para tu operativa o una nueva a medida? <a href="#contacto" style="color:var(--oro)">Escribinos</a>.</p>
 </div></section>
 
 <section id="mercado"><div class="wrap">
