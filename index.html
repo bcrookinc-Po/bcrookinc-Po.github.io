@@ -140,6 +140,28 @@ table.hm td.tot{font-weight:600;border:1px solid var(--line)}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:.78rem}
 footer p+p{margin-top:8px}
 .wa{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ver);color:#fff;border-radius:999px;padding:12px 18px;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:.9rem}
+/* animaciones */
+.hero{position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.9}
+.hero-bg path.l{fill:none;stroke:var(--oro);stroke-width:2.5;stroke-linejoin:round;opacity:.28;filter:drop-shadow(0 0 6px rgba(201,162,39,.5))}
+.hero-bg path.a{fill:url(#hg);opacity:0;transition:opacity 1.6s ease 1.4s}
+.hero-bg.on path.a{opacity:1}
+.hero-bg circle{fill:var(--oro);opacity:0;transition:opacity .4s ease 2.6s}
+.hero-bg.on circle{opacity:.9;animation:latido 2.2s ease-in-out 3s infinite}
+@keyframes latido{0%,100%{r:4}50%{r:7}}
+.hero h1 span{background:linear-gradient(90deg,var(--oro),#f0d77a,var(--oro));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s linear infinite}
+@keyframes brillo{to{background-position:-200% 0}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);border-color:#4a4a5c;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.form.card:hover,#cartera .card:hover{transform:none;box-shadow:none}
+#tabla td{transition:opacity .5s ease,transform .5s ease}
+#tabla.pre td{opacity:0;transform:scale(.6)}
+.wa{animation:flota 3s ease-in-out infinite}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}#tabla.pre td{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -412,6 +434,58 @@ fc.addEventListener('submit', ev => {
   document.getElementById('f-ok-msg').hidden = false;
   window.open(url, '_blank', 'noopener');
 });
+
+// ===== animaciones =====
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// fondo del hero: la curva real de la cartera dibujándose
+(() => {
+  const hero = document.getElementById('inicio'), v = acum(tot), n = v.length, W = 1200, H = 400;
+  const lo = Math.min(...v), hi = Math.max(...v), x = i => i * W / (n - 1), y = t => H - 30 - (t - lo) * (H - 120) / (hi - lo);
+  const d = v.map((t, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(t).toFixed(1)).join(' ');
+  hero.insertAdjacentHTML('afterbegin', `<svg class="hero-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A227" stop-opacity=".13"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></linearGradient></defs>
+    <path class="a" d="${d} L${W} ${H} L0 ${H} Z"/><path class="l" d="${d}"/><circle cx="${x(n - 1)}" cy="${y(v[n - 1])}" r="4"/></svg>`);
+  const bg = hero.querySelector('.hero-bg'), l = bg.querySelector('path.l'), len = l.getTotalLength();
+  if (!QUIETO) { l.style.strokeDasharray = len; l.style.strokeDashoffset = len; l.getBoundingClientRect();
+    l.style.transition = 'stroke-dashoffset 2.8s cubic-bezier(.4,0,.2,1) .2s'; l.style.strokeDashoffset = 0; }
+  requestAnimationFrame(() => bg.classList.add('on'));
+})();
+// KPIs que cuentan desde cero
+document.querySelectorAll('.kpi b').forEach(b => {
+  const txt = b.textContent, m = txt.match(/-?\d+(?:[.,]\d+)?/); if (!m || QUIETO) return;
+  const fin = parseFloat(m[0].replace(',', '.')), dec = (m[0].split(/[.,]/)[1] || '').length, t0 = performance.now(), dur = 1600;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    b.textContent = txt.replace(m[0], (fin * e).toLocaleString('es-AR', {minimumFractionDigits: dec, maximumFractionDigits: dec}));
+    if (k < 1) requestAnimationFrame(paso); else b.textContent = txt; };
+  requestAnimationFrame(paso);
+});
+// gráficos: las líneas se dibujan de izquierda a derecha al llegar
+function revelarGrafico(id) {
+  const svg = document.querySelector('#' + id + ' svg'); if (!svg || QUIETO) return;
+  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), ns = 'http://www.w3.org/2000/svg';
+  const cp = document.createElementNS(ns, 'clipPath'); cp.id = 'cp-' + id;
+  const r = document.createElementNS(ns, 'rect'); r.setAttribute('x', 0); r.setAttribute('y', 0); r.setAttribute('height', H); r.setAttribute('width', 0);
+  cp.append(r); svg.prepend(cp);
+  svg.querySelectorAll('path').forEach(p => p.setAttribute('clip-path', `url(#cp-${id})`));
+  return () => { const t0 = performance.now(), dur = 1800;
+    const paso = t => { const k = Math.min(1, (t - t0) / dur); r.setAttribute('width', W * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso); };
+}
+const anim = new Map([['g-curva', revelarGrafico('g-curva')], ['g-dd', revelarGrafico('g-dd')]]);
+const tabla = document.getElementById('tabla');
+if (!QUIETO) { tabla.classList.add('pre'); [...tabla.querySelectorAll('td')].forEach((td, i) => td.style.transitionDelay = (i % 14) * 25 + Math.floor(i / 14) * 60 + 'ms'); }
+// aparición suave de bloques al hacer scroll
+const sel = 'section h2, section .lead, section .card, .tabla-wrap, #tabla';
+document.querySelectorAll(sel).forEach(e => { if (e.closest('.hero')) return; e.classList.add('rv');
+  const hermanos = [...e.parentElement.children].filter(c => c.classList.contains('card')); const k = hermanos.indexOf(e);
+  if (k > 0) e.style.setProperty('--d', Math.min(k, 5) * 90 + 'ms'); });
+const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const e = en.target;
+  e.classList.add('in'); io.unobserve(e);
+  e.querySelectorAll('[id^="g-"]').forEach(g => { const f = anim.get(g.id); if (f) { f(); anim.delete(g.id); } });
+  if (e === tabla || e.contains(tabla)) setTimeout(() => tabla.classList.remove('pre'), 150);
+}), {threshold: .15, rootMargin: '0px 0px -40px 0px'});
+document.querySelectorAll('.rv').forEach(e => io.observe(e));
+if (QUIETO) document.querySelectorAll('.rv').forEach(e => e.classList.add('in'));
 </script>
 </body>
 </html>
