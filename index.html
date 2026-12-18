@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA Trading Solution — Bots para MetaTrader 5 medidos con datos reales</title>
+<meta name="description" content="Bots para MetaTrader 5 (DAX, Nasdaq, oro y cripto) medidos con ticks reales y costos, con la caída máxima y los años malos a la vista. Bots a medida y diagnóstico de operativa.">
+<meta property="og:title" content="EA Trading Solution — Bots para MT5 medidos con datos reales">
+<meta property="og:description" content="Resultados de backtest con ticks reales, mes a mes, con la caída máxima a la vista. Sin promesas.">
+<meta name="theme-color" content="#16161e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16161e; --bg2:#1d1d27; --bg3:#252532; --line:#2f2f3d;
+  --txt:#ecebf2; --dim:#a3a2b3; --mute:#6f6e80;
+  --oro:#C9A227; --ver:#1D9E75; --roj:#F23645;
+  --nas:#5b8def; --oroc:#C9A227; --dax:#a27bd6;
+  --r:12px; --max:1120px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.mono{font-family:'JetBrains Mono',monospace}
+.pos{color:var(--ver)} .neg{color:var(--roj)} .gold{color:var(--oro)}
+h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);margin-bottom:.5rem}
+.lead{color:var(--dim);max-width:720px;margin-bottom:1.8rem}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);margin-bottom:.6rem;font-weight:600}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(22,22,30,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:700;letter-spacing:.02em;text-decoration:none}
+.logo b{color:var(--oro)}
+nav ul{display:flex;gap:22px;list-style:none;font-size:.9rem;color:var(--dim)}
+nav ul a{text-decoration:none} nav ul a:hover{color:var(--txt)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;font-size:.95rem;border:1px solid transparent}
+.btn-oro{background:var(--oro);color:#16161e}
+.btn-oro:hover{filter:brightness(1.08)}
+.btn-linea{border-color:var(--line);color:var(--txt)}
+.btn-linea:hover{border-color:var(--oro)}
+nav .btn{padding:8px 16px;font-size:.85rem}
+@media(max-width:780px){nav ul{display:none}}
+
+/* hero */
+.hero{padding:72px 0 56px;border-top:none}
+.hero h1{font-size:clamp(2rem,5.2vw,3.3rem);max-width:820px}
+.hero h1 span{color:var(--oro)}
+.hero p{color:var(--dim);font-size:1.08rem;max-width:640px;margin:1.1rem 0 1.8rem}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:44px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi b{display:block;font-size:1.6rem;font-family:'JetBrains Mono',monospace;font-weight:500}
+.kpi span{color:var(--dim);font-size:.82rem}
+@media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.aviso-kpi{color:var(--mute);font-size:.8rem;margin-top:10px}
+
+/* graficos */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--mute);font-size:11px;font-family:Inter,sans-serif}
+.tip{position:absolute;pointer-events:none;background:#0f0f15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+.tip b{font-family:'JetBrains Mono',monospace;font-weight:500}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--dim);margin-bottom:10px}
+.leyenda i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.sub-chart{color:var(--dim);font-size:.85rem;margin:18px 0 6px}
+.nota{color:var(--mute);font-size:.8rem;margin-top:12px}
+
+/* tabla año x mes */
+.tabla-wrap{overflow-x:auto;margin-top:22px}
+table.hm{border-collapse:separate;border-spacing:3px;font-size:.78rem;width:100%;min-width:640px}
+table.hm th{color:var(--mute);font-weight:500;padding:4px}
+table.hm td{text-align:center;padding:7px 2px;border-radius:5px;font-family:'JetBrains Mono',monospace;color:var(--txt)}
+table.hm td.anio{background:none;color:var(--dim);font-family:Inter;text-align:left;padding-left:0}
+table.hm td.tot{font-weight:600;border:1px solid var(--line)}
+
+/* bots */
+.bots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:860px){.bots{grid-template-columns:1fr}}
+.bot h3{font-size:1.15rem;display:flex;align-items:center;gap:10px}
+.bot h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.bot .que{color:var(--dim);font-size:.9rem;margin:.5rem 0 1rem}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.mini div{background:var(--bg3);border-radius:8px;padding:8px 10px}
+.mini b{display:block;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:1.05rem}
+.mini span{color:var(--mute);font-size:.72rem}
+.anios{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.anios span{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:var(--bg3);border-radius:6px;padding:4px 8px}
+.flojo{font-size:.85rem;color:var(--dim);border-left:2px solid var(--roj);padding-left:10px;margin-bottom:10px}
+.estado{font-size:.8rem;color:var(--mute)}
+.estado b{color:var(--ver);font-weight:600}
+
+/* como medimos */
+.reglas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.reglas{grid-template-columns:1fr}}
+.reglas h3{font-size:1rem;margin-bottom:.4rem}
+.reglas p{color:var(--dim);font-size:.9rem}
+.num{font-family:'JetBrains Mono',monospace;color:var(--oro);font-size:.85rem}
+
+/* servicios */
+.serv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:960px){.serv{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.serv{grid-template-columns:1fr}}
+.serv h3{font-size:1rem;margin-bottom:.4rem}
+.serv p{color:var(--dim);font-size:.88rem}
+.pasos{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pasos span{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.85rem;color:var(--dim)}
+.pasos b{color:var(--oro);margin-right:6px}
+
+/* contacto */
+.contacto{text-align:center}
+.contacto .ctas{justify-content:center}
+.quien{color:var(--dim);font-size:.9rem;margin-top:26px}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:.78rem}
+footer p+p{margin-top:8px}
+.wa{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ver);color:#fff;border-radius:999px;padding:12px 18px;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#inicio">EA <b>Trading</b> Solution</a>
+  <ul>
+    <li><a href="#cartera">Resultados</a></li>
+    <li><a href="#bots">Bots</a></li>
+    <li><a href="#medimos">Cómo medimos</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+  </ul>
+  <a class="btn btn-oro" href="#contacto">Contacto</a>
+</div></nav>
+
+<header class="hero" id="inicio"><div class="wrap">
+  <div class="tag">Bots para MetaTrader 5</div>
+  <h1>Bots de trading medidos con datos reales, <span>con la caída a la vista</span>.</h1>
+  <p>Desarrollamos y probamos bots para DAX, Nasdaq, oro y cripto. Cada resultado sale de backtests con ticks reales y costos, mes a mes, incluyendo los años malos. Antes de una cuenta real, pasan por demo.</p>
+  <div class="ctas">
+    <a class="btn btn-oro" href="#cartera">Ver los resultados</a>
+    <a class="btn btn-linea" href="https://wa.me/5491135853727?text=Hola%2C%20vengo%20de%20la%20web%20de%20EA%20Trading%20Solution" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="aviso-kpi" id="kpis-nota"></p>
+</div></header>
+
+<section id="cartera"><div class="wrap">
+  <div class="tag">Resultados</div>
+  <h2>Tres bots en una misma cuenta</h2>
+  <p class="lead" id="cartera-lead"></p>
+  <div class="card">
+    <div class="leyenda" id="leyenda"></div>
+    <div class="chart" id="g-curva"></div>
+    <div class="sub-chart">Caída desde el máximo (%)</div>
+    <div class="chart" id="g-dd"></div>
+    <p class="nota" id="nota-curva"></p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:1rem">Mes a mes, los tres juntos (%)</h3>
+    <div class="tabla-wrap"><table class="hm" id="tabla"></table></div>
+    <p class="nota">Suma simple de los tres bots al 0,25 % de riesgo por operación, sin interés compuesto. En una cuenta de 100.000 USD, 1 % = 1.000 USD.</p>
+  </div>
+</div></section>
+
+<section id="bots"><div class="wrap">
+  <div class="tag">Los bots</div>
+  <h2>Qué hace cada uno y cuándo le va mal</h2>
+  <p class="lead">Reglas simples y fijas, sin martingala ni grilla. Cada bot pone su stop al entrar y arriesga un porcentaje fijo de la cuenta.</p>
+  <div class="bots" id="lista-bots"></div>
+</div></section>
+
+<section id="medimos"><div class="wrap">
+  <div class="tag">Cómo medimos</div>
+  <h2>Lo que mostramos y lo que no prometemos</h2>
+  <p class="lead">Un backtest no es una garantía. Lo que sí podemos hacer es medirlo bien y mostrarlo completo.</p>
+  <div class="reglas">
+    <div class="card"><div class="num">01</div><h3>Ticks reales y costos</h3><p>Probador de MetaTrader 5 con ticks reales, spread, comisión y swap del bróker. Las simulaciones rápidas solo sirven para comparar variantes.</p></div>
+    <div class="card"><div class="num">02</div><h3>Años buenos y malos</h3><p>Probamos en 2021-2023 además de 2024-2026. Muchas estrategias de oro solo funcionan con el oro subiendo: esas las descartamos.</p></div>
+    <div class="card"><div class="num">03</div><h3>La caída siempre a la vista</h3><p>Mostramos la caída máxima, los meses negativos y cuánto tiempo pasó sin un nuevo máximo. El futuro puede traer caídas mayores.</p></div>
+    <div class="card"><div class="num">04</div><h3>Robustez</h3><p>Movemos los parámetros un poco y miramos si el resultado aguanta. Si cambiar un detalle lo da vuelta, no se usa.</p></div>
+    <div class="card"><div class="num">05</div><h3>Demo antes que real</h3><p>Cada bot corre en una cuenta demo y comparamos operación por operación contra el backtest antes de pasarlo a una cuenta real.</p></div>
+    <div class="card"><div class="num">06</div><h3>Sin promesas</h3><p>No hay bots que nunca pierdan. Los nuestros tienen rachas malas, años planos y meses negativos, y están en esta página.</p></div>
+  </div>
+</div></section>
+
+<section id="servicios"><div class="wrap">
+  <div class="tag">Servicios</div>
+  <h2>En qué te podemos ayudar</h2>
+  <p class="lead">Trabajamos con traders, gestores e introducing brokers. El precio depende del alcance y del tamaño de la cuenta: consultanos.</p>
+  <div class="serv">
+    <div class="card"><h3>Bot a medida</h3><p>Tu estrategia convertida en un EA para MT5, con backtest honesto antes de programar de más.</p></div>
+    <div class="card"><h3>Bots probados</h3><p>Licencia de nuestros bots con el set ajustado a tu cuenta, tu bróker y tu riesgo.</p></div>
+    <div class="card"><h3>Diagnóstico de operativa</h3><p>Analizamos tu historial de MT5 y tu forma de operar: técnica, riesgo, estrategia y psicotrading. Te mostramos qué te suma y qué te resta.</p></div>
+    <div class="card"><h3>Auditoría de un EA</h3><p>¿Compraste un bot? Lo pasamos por ticks reales, otros años y otro bróker, y te contamos qué encontramos.</p></div>
+  </div>
+  <div class="pasos"><span><b>1</b>Probamos la idea</span><span><b>2</b>Construimos el bot</span><span><b>3</b>Demo y ajuste</span><span><b>4</b>Mantenimiento de 3 o 6 meses</span></div>
+</div></section>
+
+<section id="contacto" class="contacto"><div class="wrap">
+  <div class="tag">Contacto</div>
+  <h2>¿Operás manual o con algún bot?</h2>
+  <p class="lead" style="margin:0 auto 1.8rem">Contanos qué operás y te decimos cómo lo mediríamos. Si ya operás, escribinos <b class="gold">PLAN</b> y empezamos con el diagnóstico.</p>
+  <div class="ctas">
+    <a class="btn btn-oro" href="https://wa.me/5491135853727?text=PLAN" target="_blank" rel="noopener">WhatsApp: escribinos PLAN</a>
+    <a class="btn btn-linea" href="https://www.instagram.com/eatradingsolution/" target="_blank" rel="noopener">Instagram @eatradingsolution</a>
+  </div>
+  <p class="quien">Walter Bogao · Analista financiero · EA Trading Solution</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Los resultados de esta página son de backtests y de cuentas demo. No son resultados de cuentas reales ni garantizan resultados futuros. Operar con apalancamiento (CFD, forex, índices, cripto) puede hacerte perder más de lo que esperás. Nada de esto es una recomendación de inversión personalizada.</p>
+  <p id="pie-fecha"></p>
+  <p>EA Trading Solution | eatradingsolutions.com</p>
+</div></footer>
+
+<a class="wa" href="https://wa.me/5491135853727?text=Hola%2C%20vengo%20de%20la%20web%20de%20EA%20Trading%20Solution" target="_blank" rel="noopener">WhatsApp</a>
+
+<script src="datos.js"></script>
+<script>
+const D = DATOS, C = D.cartera, B = D.bots;
+const f = (x, d = 1) => (x > 0 ? '+' : '') + x.toLocaleString('es-AR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const mlab = s => { const [y, m] = s.split('-'); return MESES[+m - 1] + ' ' + y; };
+const ini = mlab(D.meses[0]).toLowerCase(), fin = mlab(D.meses[D.meses.length - 1]).toLowerCase();
+const SVG = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}) => { const e = document.createElementNS(SVG, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const COL = {dax: getComputedStyle(document.documentElement).getPropertyValue('--dax').trim(),
+             nas: getComputedStyle(document.documentElement).getPropertyValue('--nas').trim(),
+             oro: getComputedStyle(document.documentElement).getPropertyValue('--oroc').trim()};
+
+// KPIs
+document.getElementById('kpis').innerHTML = [
+  [f(C.total) + ' %', `Resultado ${ini} a ${fin}`],
+  [f(C.dd) + ' %', 'Peor caída desde un máximo'],
+  [`${C.meses_pos} de ${C.meses}`, 'Meses positivos'],
+  [`${C.sin_max_dias} días`, 'Lo más largo sin un nuevo máximo'],
+].map(([b, s], i) => `<div class="kpi"><b class="${i === 0 ? 'pos' : i === 1 ? 'neg' : ''}">${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('kpis-nota').textContent = `Backtest con datos reales de los tres bots juntos (DAX, Nasdaq y oro), ${D.riesgo.toLocaleString('es-AR')} % de riesgo por operación cada uno, sin interés compuesto. Promedio: ${f(C.por_anio)} % por año.`;
+document.getElementById('cartera-lead').textContent = `DAX, Nasdaq y oro operan en horarios y mercados distintos: la correlación mensual entre ellos va de ${C.corr.oro_dax.toLocaleString('es-AR')} a ${C.corr.nas_oro.toLocaleString('es-AR')}. Eso achica la caída, pero no la saca: hubo ${C.sin_max_dias} días seguidos sin un nuevo máximo.`;
+document.getElementById('pie-fecha').textContent = `Datos actualizados al ${D.actualizado}. Período del backtest: ${ini} a ${fin}.`;
+
+// grafico de lineas con tooltip
+function lineas(id, series, opt) {
+  const box = document.getElementById(id), W = Math.max(300, box.clientWidth || 1000), H = Math.round(opt.h * (W < 600 ? .75 : 1)), P = {l: 40, r: 10, t: 10, b: 24};
+  const n = D.meses.length, xs = i => P.l + i * (W - P.l - P.r) / (n - 1);
+  const all = series.flatMap(s => s.v), lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+  const pad = (hi - lo) * .06, y0 = lo - (lo < 0 ? pad : 0), y1 = hi + (hi > 0 ? pad : 0);
+  const ys = v => P.t + (y1 - v) * (H - P.t - P.b) / (y1 - y0);
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opt.aria});
+  const paso = opt.paso;
+  for (let v = Math.ceil(y0 / paso) * paso; v <= y1 + 1e-9; v += paso) {
+    svg.append(el('line', {x1: P.l, x2: W - P.r, y1: ys(v), y2: ys(v), stroke: v === 0 ? '#4a4a5c' : '#262633', 'stroke-width': 1}));
+    const t = el('text', {x: P.l - 8, y: ys(v) + 4, 'text-anchor': 'end'}); t.textContent = v + '%'; svg.append(t);
+  }
+  D.meses.forEach((m, i) => { if (m.endsWith('-01') && (W >= 600 || +m.slice(0, 4) % 2 === 0)) { const t = el('text', {x: xs(i), y: H - 6, 'text-anchor': 'middle'}); t.textContent = m.slice(0, 4); svg.append(t); } });
+  series.forEach(s => {
+    const d = s.v.map((v, i) => (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(v).toFixed(1)).join(' ');
+    if (s.area) svg.append(el('path', {d: d + ` L${xs(n - 1)} ${ys(0)} L${xs(0)} ${ys(0)} Z`, fill: s.c, opacity: s.area}));
+    svg.append(el('path', {d, fill: 'none', stroke: s.c, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': s.dash || ''}));
+  });
+  const guia = el('line', {y1: P.t, y2: H - P.b, stroke: '#6f6e80', 'stroke-width': 1, opacity: 0}); svg.append(guia);
+  const pts = series.map(s => { const c = el('circle', {r: 5, fill: s.c, stroke: '#1d1d27', 'stroke-width': 2, opacity: 0}); svg.append(c); return c; });
+  const hit = el('rect', {x: P.l, y: 0, width: W - P.l - P.r, height: H, fill: 'transparent'}); svg.append(hit);
+  const tip = document.createElement('div'); tip.className = 'tip';
+  box.append(svg, tip);
+  const mover = ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((x * W / r.width) - P.l) / (W - P.l - P.r) * (n - 1))));
+    guia.setAttribute('x1', xs(i)); guia.setAttribute('x2', xs(i)); guia.setAttribute('opacity', .6);
+    pts.forEach((c, k) => { c.setAttribute('cx', xs(i)); c.setAttribute('cy', ys(series[k].v[i])); c.setAttribute('opacity', 1); });
+    tip.innerHTML = `<div style="color:#a3a2b3;margin-bottom:3px">${mlab(D.meses[i])}</div>` + series.map(s => `<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.c};margin-right:6px"></i>${s.n}: <b>${f(s.v[i])} %</b></div>`).join('');
+    tip.style.opacity = 1;
+    const px = xs(i) * r.width / W; tip.style.left = Math.min(px + 12, r.width - tip.offsetWidth - 4) + 'px'; tip.style.top = '8px';
+  };
+  const salir = () => { tip.style.opacity = 0; guia.setAttribute('opacity', 0); pts.forEach(c => c.setAttribute('opacity', 0)); };
+  hit.addEventListener('mousemove', mover); hit.addEventListener('touchmove', mover, {passive: true}); hit.addEventListener('touchstart', mover, {passive: true});
+  hit.addEventListener('mouseleave', salir); hit.addEventListener('touchend', salir);
+}
+const acum = a => { let s = 0; return a.map(v => +(s += v).toFixed(2)); };
+const tot = C.mensual;
+const sCart = [
+  {n: 'Los tres juntos', v: acum(tot), c: '#ecebf2', w: 3, area: .06, t: C.total},
+  {n: 'DAX', v: acum(B.dax.mensual), c: COL.dax, w: 1.6, dash: '5 4', t: B.dax.total},
+  {n: 'Nasdaq', v: acum(B.nas.mensual), c: COL.nas, w: 1.6, dash: '5 4', t: B.nas.total},
+  {n: 'Oro', v: acum(B.oro.mensual), c: COL.oro, w: 1.6, dash: '2 4', t: B.oro.total},
+];
+document.getElementById('leyenda').innerHTML = sCart.map(s => `<span><i style="background:${s.c}"></i>${s.n} ${f(s.t)} %</span>`).join('');
+lineas('g-curva', sCart, {h: 340, paso: 10, aria: 'Crecimiento acumulado de los tres bots'});
+lineas('g-dd', [{n: 'Caída', v: C.dd_mensual, c: '#F23645', w: 1.6, area: .25}], {h: 130, paso: 5, aria: 'Caída desde el máximo'});
+document.getElementById('nota-curva').textContent = `Escala lineal, sin interés compuesto. La caída del gráfico es al cierre de cada mes; la peor caída en cualquier momento fue de ${f(C.dd)} %. Pasá el dedo o el mouse por el gráfico para ver cada mes.`;
+
+// tabla año x mes
+const color = v => { if (Math.abs(v) < .05) return '#252532'; const a = Math.min(1, Math.abs(v) / 4);
+  return v > 0 ? `rgba(29,158,117,${.18 + .62 * a})` : `rgba(242,54,69,${.18 + .62 * a})`; };
+const anios = [...new Set(D.meses.map(m => m.slice(0, 4)))];
+let h = '<tr><th></th>' + MESES.map(m => `<th>${m}</th>`).join('') + '<th>Año</th></tr>';
+anios.forEach(y => {
+  let s = 0; h += `<tr><td class="anio">${y}</td>`;
+  for (let k = 1; k <= 12; k++) { const i = D.meses.indexOf(`${y}-${String(k).padStart(2, '0')}`);
+    if (i < 0) { h += '<td></td>'; continue; } s += tot[i]; h += `<td style="background:${color(tot[i])}">${f(tot[i])}</td>`; }
+  h += `<td class="tot ${s >= 0 ? 'pos' : 'neg'}">${f(s)}</td></tr>`;
+});
+document.getElementById('tabla').innerHTML = h;
+
+// fichas de bots
+const fichas = [
+  {k: 'dax', n: 'DAX · Apertura de Fráncfort', c: COL.dax,
+   que: 'Marca el rango de la primera hora (9:00 a 10:00, hora de Berlín) y entra en la ruptura, con el stop del otro lado del rango. A +1R el stop pasa a la entrada y la operación se cierra a las 17:30. Una operación por día como máximo.',
+   flojo: '2023 terminó plano. Tiene rachas largas de stops chicos: los meses los pagan pocos días de tendencia.',
+   estado: 'En demo desde noviembre de 2026.', fuente: 'Probador de MT5 con ticks reales.'},
+  {k: 'nas', n: 'Nasdaq · Impulso de Nueva York', c: COL.nas,
+   que: 'Entre las 9:30 y las 12:00 de Nueva York busca una vela de 5 minutos fuerte que cruce su media de 20, a favor de la tendencia de 1 hora. Stop detrás del último swing, objetivo de 3R y cierre a las 15:55. Una por día.',
+   flojo: 'Gana menos de la mitad de las operaciones: vive de pocas ganadoras grandes. 2024 casi no sumó.',
+   estado: 'En demo desde el 18/12/2026.', fuente: 'Simulación con velas de 1 minuto; validado año por año en el probador de MT5.'},
+  {k: 'oro', n: 'Oro · Impulso de Nueva York', c: COL.oro,
+   que: 'La misma idea en el oro, con la tendencia de 15 minutos como filtro y un objetivo más corto, de 1,2R. Cierre a las 16:55 de Nueva York. Una por día.',
+   flojo: '2022, el año en que el oro no subía, cerró en negativo. Es el que menos aporta a la cartera.',
+   estado: 'En demo desde el 18/12/2026.', fuente: 'Simulación con velas de 1 minuto; validado año por año en el probador de MT5.'},
+];
+let hb = fichas.map(b => { const s = B[b.k];
+  return `<div class="card bot"><h3><i style="background:${b.c}"></i>${b.n}</h3><p class="que">${b.que}</p>
+  <div class="mini"><div><b class="pos">${f(s.total)} %</b><span>${ini} a ${fin}</span></div><div><b class="neg">${f(s.dd)} %</b><span>Peor caída</span></div><div><b>${s.pf.toLocaleString('es-AR')}</b><span>Factor de beneficio</span></div>
+  <div><b>${s.ops.toLocaleString('es-AR')}</b><span>Operaciones</span></div><div><b>${s.ganadoras} %</b><span>Ganadoras</span></div><div><b>${s.meses_pos}/${s.meses}</b><span>Meses positivos</span></div></div>
+  <div class="anios">${Object.entries(s.anual).map(([y, v]) => `<span>${y} <b class="${v >= 0 ? 'pos' : 'neg'}">${f(v)}</b></span>`).join('')}</div>
+  <p class="flojo">${b.flojo}</p><p class="estado"><b>●</b> ${b.estado} ${b.fuente} ${D.riesgo.toLocaleString('es-AR')} % de riesgo por operación.</p></div>`; }).join('');
+hb += `<div class="card bot"><h3><i style="background:#7fb0a0"></i>Cripto · Tendencia en BTC y ETH</h3>
+  <p class="que">En gráfico de 4 horas compra cuando la media de 20 cruza por encima de la de 100, con un stop de 3 ATR, y sale en el cruce contrario. Opera también los fines de semana.</p>
+  <div class="mini"><div><b class="pos">+49 %</b><span>2021 a 2026</span></div><div><b class="neg">-6,5 %</b><span>Peor caída</span></div><div><b>~1,7</b><span>Operaciones por mes</span></div></div>
+  <p class="flojo">La mitad de los meses son negativos y casi toda la ganancia viene de pocas tendencias largas. El swap de cripto pesa mucho según el bróker.</p>
+  <p class="estado"><b>●</b> En demo desde el 14/12/2026. Probador de MT5 con ticks reales, 0,5 % de riesgo por operación en cada activo; no está incluido en la cartera de arriba.</p></div>`;
+document.getElementById('lista-bots').innerHTML = hb;
+</script>
+</body>
+</html>
