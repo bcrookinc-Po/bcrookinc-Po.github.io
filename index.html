@@ -95,6 +95,7 @@ table.hm td.tot{font-weight:600;border:1px solid var(--line)}
 .flojo{font-size:.85rem;color:var(--dim);border-left:2px solid var(--roj);padding-left:10px;margin-bottom:10px}
 .estado{font-size:.8rem;color:var(--mute)}
 .estado b{color:var(--ver);font-weight:600}
+.bot .pdf{margin-top:14px;font-size:.82rem;padding:9px 14px}
 
 /* como medimos */
 .reglas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -314,18 +315,18 @@ const fichas = [
   {k: 'nas', n: 'Nasdaq · Impulso de Nueva York', c: COL.nas,
    que: 'Entre las 9:30 y las 12:00 de Nueva York busca una vela de 5 minutos fuerte que cruce su media de 20, a favor de la tendencia de 1 hora. Stop detrás del último swing, objetivo de 3R y cierre a las 15:55. Una por día.',
    flojo: 'Gana menos de la mitad de las operaciones: vive de pocas ganadoras grandes. 2024 casi no sumó.',
-   estado: 'En demo desde el 18/12/2026.', fuente: 'Simulación con velas de 1 minuto; validado año por año en el probador de MT5.'},
+   estado: 'En demo desde el 18/12/2026.', fuente: 'Simulación con velas de 1 minuto; validado año por año en el probador de MT5.', pdf: 'informes/Informe_Bot_Nasdaq.pdf'},
   {k: 'oro', n: 'Oro · Impulso de Nueva York', c: COL.oro,
    que: 'La misma idea en el oro, con la tendencia de 15 minutos como filtro y un objetivo más corto, de 1,2R. Cierre a las 16:55 de Nueva York. Una por día.',
    flojo: '2022, el año en que el oro no subía, cerró en negativo. Es el que menos aporta a la cartera.',
-   estado: 'En demo desde el 18/12/2026.', fuente: 'Simulación con velas de 1 minuto; validado año por año en el probador de MT5.'},
+   estado: 'En demo desde el 18/12/2026.', fuente: 'Simulación con velas de 1 minuto; validado año por año en el probador de MT5.', pdf: 'informes/Informe_Bot_Oro.pdf'},
 ];
 let hb = fichas.map(b => { const s = B[b.k];
   return `<div class="card bot"><h3><i style="background:${b.c}"></i>${b.n}</h3><p class="que">${b.que}</p>
   <div class="mini"><div><b class="pos">${f(s.total)} %</b><span>${ini} a ${fin}</span></div><div><b class="neg">${f(s.dd)} %</b><span>Peor caída</span></div><div><b>${s.pf.toLocaleString('es-AR')}</b><span>Factor de beneficio</span></div>
   <div><b>${s.ops.toLocaleString('es-AR')}</b><span>Operaciones</span></div><div><b>${s.ganadoras} %</b><span>Ganadoras</span></div><div><b>${s.meses_pos}/${s.meses}</b><span>Meses positivos</span></div></div>
   <div class="anios">${Object.entries(s.anual).map(([y, v]) => `<span>${y} <b class="${v >= 0 ? 'pos' : 'neg'}">${f(v)}</b></span>`).join('')}</div>
-  <p class="flojo">${b.flojo}</p><p class="estado"><b>●</b> ${b.estado} ${b.fuente} ${D.riesgo.toLocaleString('es-AR')} % de riesgo por operación.</p></div>`; }).join('');
+  <p class="flojo">${b.flojo}</p><p class="estado"><b>●</b> ${b.estado} ${b.fuente} ${D.riesgo.toLocaleString('es-AR')} % de riesgo por operación.</p>${b.pdf ? `<a class="btn btn-linea pdf" href="${b.pdf}" target="_blank" rel="noopener">Informe completo (PDF): historia completa, mes a mes y por día</a>` : ''}</div>`; }).join('');
 hb += `<div class="card bot"><h3><i style="background:#7fb0a0"></i>Cripto · Tendencia en BTC y ETH</h3>
   <p class="que">En gráfico de 4 horas compra cuando la media de 20 cruza por encima de la de 100, con un stop de 3 ATR, y sale en el cruce contrario. Opera también los fines de semana.</p>
   <div class="mini"><div><b class="pos">+49 %</b><span>2021 a 2026</span></div><div><b class="neg">-6,5 %</b><span>Peor caída</span></div><div><b>~1,7</b><span>Operaciones por mes</span></div></div>
