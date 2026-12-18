@@ -140,6 +140,32 @@ table.hm td.tot{font-weight:600;border:1px solid var(--line)}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:.78rem}
 footer p+p{margin-top:8px}
 .wa{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ver);color:#fff;border-radius:999px;padding:12px 18px;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:.9rem}
+/* dashboard de mercado */
+.cinta{border-bottom:1px solid var(--line);min-height:46px;background:var(--bg)}
+.dash{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+.col-der{display:grid;gap:16px}
+.panel{padding:0;overflow:hidden}
+.p-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tabs{display:flex;gap:6px;text-transform:none;letter-spacing:0}
+.tabs button{background:var(--bg3);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:5px 12px;font:inherit;font-size:.8rem;cursor:pointer;transition:all .2s}
+.tabs button.on,.tabs button:hover{border-color:var(--oro);color:var(--oro)}
+.grafico .tv{height:600px}
+@media(max-width:600px){.grafico .tv{height:420px}}
+.tv{width:100%;position:relative}
+.tv:empty::after{content:'Cargando datos del mercado…';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:.85rem}
+.calc{padding-bottom:14px}
+.calc .fila{padding:0 16px;margin-top:12px}
+.calc .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label{display:block;font-size:.8rem;color:var(--dim);margin-bottom:5px}
+.calc input,.calc select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--txt);font:inherit;font-size:16px}
+.calc input:focus,.calc select:focus{outline:none;border-color:var(--oro)}
+.calc .res{margin:14px 16px 0;background:var(--bg3);border-radius:10px;padding:12px;text-align:center}
+.calc .res span{display:block;font-size:.75rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.calc .res b{display:block;font-family:'JetBrains Mono',monospace;font-size:2rem;color:var(--oro);font-weight:500}
+.calc .res small{color:var(--dim)}
+.calc .nota{padding:0 16px}
+.nota{font-size:.78rem;color:var(--mute);margin-top:10px}
 /* animaciones */
 .hero{position:relative;overflow:hidden}
 .hero .wrap{position:relative;z-index:1}
@@ -173,9 +199,11 @@ footer p+p{margin-top:8px}
     <li><a href="#bots">Bots</a></li>
     <li><a href="#medimos">Cómo medimos</a></li>
     <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#mercado">Mercado</a></li>
   </ul>
   <a class="btn btn-oro" href="#contacto">Contacto</a>
 </div></nav>
+<div class="cinta"><div class="tv" id="tv-cinta"></div></div>
 
 <header class="hero" id="inicio"><div class="wrap">
   <div class="tag">Bots para MetaTrader 5</div>
@@ -239,6 +267,45 @@ footer p+p{margin-top:8px}
     <div class="card"><h3>Auditoría de un EA</h3><p>¿Compraste un bot? Lo pasamos por ticks reales, otros años y otro bróker, y te contamos qué encontramos.</p></div>
   </div>
   <div class="pasos"><span><b>1</b>Probamos la idea</span><span><b>2</b>Construimos el bot</span><span><b>3</b>Demo y ajuste</span><span><b>4</b>Mantenimiento de 3 o 6 meses</span></div>
+</div></section>
+
+<section id="mercado"><div class="wrap">
+  <div class="tag">Mercado en vivo</div>
+  <h2>Dashboard de mercado</h2>
+  <p class="lead">Los mercados que operan nuestros bots, en tiempo real, y una calculadora para dimensionar el riesgo antes de entrar.</p>
+  <div class="dash">
+    <div class="card panel grafico">
+      <div class="p-head">Gráfico en vivo<div class="tabs" id="tabs-sim">
+        <button data-s="OANDA:XAUUSD" class="on">Oro</button><button data-s="OANDA:NAS100USD">Nasdaq</button><button data-s="OANDA:DE30EUR">DAX</button><button data-s="BITSTAMP:BTCUSD">Bitcoin</button></div></div>
+      <div class="tv" id="tv-grafico"></div>
+    </div>
+    <div class="col-der">
+      <div class="card panel"><div class="p-head">Cotizaciones</div><div class="tv" id="tv-lista" style="height:330px"></div></div>
+      <div class="card panel calc">
+        <div class="p-head">Calculadora de lotaje</div>
+        <div class="fila"><label for="c-inst">Instrumento</label>
+          <select id="c-inst">
+            <option value="100|USD de precio|5">Oro (XAU/USD)</option>
+            <option value="1|puntos|40">Nasdaq 100</option>
+            <option value="1.1|puntos|20">DAX 40</option>
+            <option value="1|USD de precio|1000">Bitcoin</option>
+            <option value="10|pips|20">Pares con USD al final (EUR/USD...)</option>
+          </select></div>
+        <div class="fila dos">
+          <div><label for="c-cap">Capital (USD)</label><input id="c-cap" type="number" value="10000" min="1" inputmode="decimal"></div>
+          <div><label for="c-rie">Riesgo (%)</label><input id="c-rie" type="number" value="0.5" min="0.05" step="0.05" inputmode="decimal"></div>
+        </div>
+        <div class="fila"><label for="c-sl">Distancia al stop (<span id="c-uni">USD de precio</span>)</label><input id="c-sl" type="number" value="5" min="0.01" step="any" inputmode="decimal"></div>
+        <div class="res"><span>Lote sugerido</span><b id="c-lote">0,10</b><small id="c-usd">En riesgo: USD 50</small></div>
+        <p class="nota">Orientativo: el valor por punto cambia según el bróker y el contrato. Verificalo en tu plataforma antes de operar.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card panel" style="margin-top:16px">
+    <div class="p-head">Calendario económico · eventos de impacto medio y alto</div>
+    <div class="tv" id="tv-cal" style="height:520px"></div>
+  </div>
+  <p class="nota" style="margin-top:10px">Datos y gráficos de TradingView. Hora de Buenos Aires.</p>
 </div></section>
 
 <section id="contacto"><div class="wrap">
@@ -486,6 +553,41 @@ const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersect
 }), {threshold: .15, rootMargin: '0px 0px -40px 0px'});
 document.querySelectorAll('.rv').forEach(e => io.observe(e));
 if (QUIETO) document.querySelectorAll('.rv').forEach(e => e.classList.add('in'));
+
+// ===== dashboard de mercado (widgets de TradingView, se cargan al acercarse) =====
+function widgetTV(id, tipo, cfg) {
+  const box = document.getElementById(id); box.innerHTML = '';
+  const c = document.createElement('div'); c.className = 'tradingview-widget-container'; c.style.height = '100%';
+  const w = document.createElement('div'); w.className = 'tradingview-widget-container__widget'; w.style.height = '100%';
+  const sc = document.createElement('script'); sc.src = `https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`; sc.async = true;
+  sc.textContent = JSON.stringify(cfg); c.append(w, sc); box.append(c);
+}
+const grafico = sim => widgetTV('tv-grafico', 'advanced-chart', {autosize: true, symbol: sim, interval: '15', timezone: 'America/Argentina/Buenos_Aires',
+  theme: 'dark', style: '1', locale: 'es', backgroundColor: '#1d1d27', gridColor: 'rgba(47,47,61,.5)', allow_symbol_change: true, hide_side_toolbar: true, support_host: 'https://www.tradingview.com'});
+const LISTA = [['OANDA:XAUUSD', 'Oro'], ['OANDA:NAS100USD', 'Nasdaq 100'], ['OANDA:DE30EUR', 'DAX 40'], ['BITSTAMP:BTCUSD', 'Bitcoin'], ['BITSTAMP:ETHUSD', 'Ethereum'], ['OANDA:EURUSD', 'EUR/USD'], ['TVC:DXY', 'Índice dólar']];
+const cargarMercado = () => {
+  grafico('OANDA:XAUUSD');
+  widgetTV('tv-lista', 'market-quotes', {width: '100%', height: '100%', symbolsGroups: [{name: 'Mercados', symbols: LISTA.map(([name, displayName]) => ({name, displayName}))}],
+    showSymbolLogo: true, isTransparent: true, colorTheme: 'dark', locale: 'es'});
+  widgetTV('tv-cal', 'events', {colorTheme: 'dark', isTransparent: true, locale: 'es', countryFilter: 'us,eu,de,gb,jp,ar', importanceFilter: '0,1', width: '100%', height: '100%'});
+};
+widgetTV('tv-cinta', 'ticker-tape', {symbols: LISTA.map(([proName, title]) => ({proName, title})), showSymbolLogo: true, isTransparent: true, displayMode: 'compact', colorTheme: 'dark', locale: 'es'});
+const ioM = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { cargarMercado(); ioM.disconnect(); } }, {rootMargin: '600px 0px'});
+ioM.observe(document.getElementById('mercado'));
+document.getElementById('tabs-sim').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs-sim button').forEach(x => x.classList.toggle('on', x === b)); grafico(b.dataset.s); });
+// calculadora de lotaje: lote = riesgo en USD / (distancia al stop x valor por punto de 1 lote)
+const calc = () => {
+  const [val, uni, def] = document.getElementById('c-inst').value.split('|');
+  const cap = +document.getElementById('c-cap').value || 0, rie = +document.getElementById('c-rie').value || 0, sl = +document.getElementById('c-sl').value || 0;
+  const usd = cap * rie / 100, lote = sl > 0 ? usd / (sl * +val) : 0;
+  document.getElementById('c-uni').textContent = uni;
+  document.getElementById('c-lote').textContent = lote.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  document.getElementById('c-usd').textContent = 'En riesgo: USD ' + usd.toLocaleString('es-AR', {maximumFractionDigits: 2});
+};
+document.getElementById('c-inst').addEventListener('change', e => { document.getElementById('c-sl').value = e.target.value.split('|')[2]; calc(); });
+['c-cap', 'c-rie', 'c-sl'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+calc();
 </script>
 </body>
 </html>
