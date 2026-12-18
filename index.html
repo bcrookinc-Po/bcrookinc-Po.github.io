@@ -118,6 +118,25 @@ table.hm td.tot{font-weight:600;border:1px solid var(--line)}
 .contacto{text-align:center}
 .contacto .ctas{justify-content:center}
 .quien{color:var(--dim);font-size:.9rem;margin-top:26px}
+/* formulario */
+.form-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:start}
+@media(max-width:860px){.form-grid{grid-template-columns:1fr}}
+.pasos-contacto{list-style:none;margin:0 0 22px;color:var(--dim);font-size:.92rem}
+.pasos-contacto li{margin-bottom:8px}
+.pasos-contacto b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--bg3);color:var(--oro);align-items:center;justify-content:center;font-size:.75rem;margin-right:8px}
+.diag p{color:var(--dim);font-size:.88rem;margin:6px 0 12px}
+.diag .btn{padding:9px 16px;font-size:.85rem}
+.form .fila{margin-bottom:14px}
+.form .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:block;font-size:.82rem;color:var(--dim);margin-bottom:5px}
+.form input,.form select,.form textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;color:var(--txt);font:inherit;font-size:16px}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--oro)}
+.form .check{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--dim);margin:4px 0 12px}
+.form .check input{width:auto;margin-top:3px}
+.form button{width:100%;justify-content:center;cursor:pointer}
+.error{color:var(--roj);font-size:.85rem;min-height:1.2em;margin-bottom:6px}
+.gracias{margin-top:12px;font-size:.88rem;color:var(--dim);background:var(--bg3);border-radius:8px;padding:10px 12px}
+.gracias b{color:var(--ver)}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:.78rem}
 footer p+p{margin-top:8px}
 .wa{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ver);color:#fff;border-radius:999px;padding:12px 18px;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:.9rem}
@@ -200,15 +219,53 @@ footer p+p{margin-top:8px}
   <div class="pasos"><span><b>1</b>Probamos la idea</span><span><b>2</b>Construimos el bot</span><span><b>3</b>Demo y ajuste</span><span><b>4</b>Mantenimiento de 3 o 6 meses</span></div>
 </div></section>
 
-<section id="contacto" class="contacto"><div class="wrap">
-  <div class="tag">Contacto</div>
-  <h2>¿Operás manual o con algún bot?</h2>
-  <p class="lead" style="margin:0 auto 1.8rem">Contanos qué operás y te decimos cómo lo mediríamos. Si ya operás, escribinos <b class="gold">PLAN</b> y empezamos con el diagnóstico.</p>
-  <div class="ctas">
-    <a class="btn btn-oro" href="https://wa.me/5491135853727?text=PLAN" target="_blank" rel="noopener">WhatsApp: escribinos PLAN</a>
-    <a class="btn btn-linea" href="https://www.instagram.com/eatradingsolution/" target="_blank" rel="noopener">Instagram @eatradingsolution</a>
+<section id="contacto"><div class="wrap">
+  <div class="form-grid">
+    <div>
+      <div class="tag">Contacto</div>
+      <h2>Contanos qué necesitás</h2>
+      <p class="lead">Completá el formulario y te respondemos personalmente por WhatsApp. Sin compromiso y sin promesas: primero vemos si se puede medir.</p>
+      <ul class="pasos-contacto">
+        <li><b>1</b> Nos contás qué operás o qué bot te interesa.</li>
+        <li><b>2</b> Te respondemos por WhatsApp con preguntas concretas.</li>
+        <li><b>3</b> Si tiene sentido, te mostramos cómo lo mediríamos antes de empezar.</li>
+      </ul>
+      <div class="card diag">
+        <b>¿Ya operás y querés mejorar?</b>
+        <p>Hacé el diagnóstico de tu operativa: un cuestionario de 5 minutos sobre técnica, riesgo, estrategia y psicotrading.</p>
+        <a class="btn btn-linea" href="/diagnostico/">Ir al diagnóstico</a>
+      </div>
+      <p class="quien">Walter Bogao · Analista financiero · EA Trading Solution<br>
+        <a href="https://www.instagram.com/eatradingsolution/" target="_blank" rel="noopener">Instagram @eatradingsolution</a></p>
+    </div>
+    <form class="card form" id="fc" novalidate>
+      <div class="fila"><label for="f-nombre">Nombre *</label><input id="f-nombre" name="Nombre" required autocomplete="name"></div>
+      <div class="fila"><label for="f-wa">WhatsApp *</label><input id="f-wa" name="WhatsApp" type="tel" required autocomplete="tel" placeholder="+54 9 11 ..."></div>
+      <div class="fila"><label for="f-mail">Email (opcional)</label><input id="f-mail" name="Email" type="email" autocomplete="email"></div>
+      <div class="fila"><label for="f-serv">¿Qué te interesa? *</label>
+        <select id="f-serv" name="Interes" required>
+          <option value="">Elegí una opción</option>
+          <option>Usar uno de sus bots (DAX, Nasdaq, oro o cripto)</option>
+          <option>Un bot a medida con mi estrategia</option>
+          <option>Diagnóstico de mi operativa</option>
+          <option>Auditar un EA que ya tengo</option>
+          <option>Soy IB, bróker o gestor</option>
+          <option>Otra cosa</option>
+        </select></div>
+      <div class="fila dos">
+        <div><label for="f-op">¿Cómo operás hoy?</label>
+          <select id="f-op" name="Opera"><option value="">-</option><option>Manual</option><option>Con bots</option><option>Las dos</option><option>Todavía no opero</option></select></div>
+        <div><label for="f-cta">Tipo de cuenta</label>
+          <select id="f-cta" name="Cuenta"><option value="">-</option><option>Propia</option><option>De fondeo</option><option>Demo</option></select></div>
+      </div>
+      <div class="fila"><label for="f-msg">Mensaje</label><textarea id="f-msg" name="Mensaje" rows="4" placeholder="Qué operás, en qué temporalidad, qué te gustaría automatizar o medir..."></textarea></div>
+      <label class="check"><input type="checkbox" id="f-ok" required> Acepto que me contacten por WhatsApp o email para responder esta consulta.</label>
+      <p class="error" id="f-err"></p>
+      <button class="btn btn-oro" type="submit">Enviar por WhatsApp</button>
+      <p class="nota">Se abre WhatsApp con tu consulta lista para enviar. No pedimos contraseñas ni datos de tu cuenta de trading.</p>
+      <div class="gracias" id="f-ok-msg" hidden><b>¡Listo!</b> Si WhatsApp no se abrió, <a id="f-wa-link" target="_blank" rel="noopener">tocá acá</a> o escribinos al +54 9 11 3585-3727.</div>
+    </form>
   </div>
-  <p class="quien">Walter Bogao · Analista financiero · EA Trading Solution</p>
 </div></section>
 
 <footer><div class="wrap">
@@ -333,6 +390,28 @@ hb += `<div class="card bot"><h3><i style="background:#7fb0a0"></i>Cripto · Ten
   <p class="flojo">La mitad de los meses son negativos y casi toda la ganancia viene de pocas tendencias largas. El swap de cripto pesa mucho según el bróker.</p>
   <p class="estado"><b>●</b> En demo desde el 14/12/2026. Probador de MT5 con ticks reales, 0,5 % de riesgo por operación en cada activo; no está incluido en la cartera de arriba.</p></div>`;
 document.getElementById('lista-bots').innerHTML = hb;
+
+// formulario de contacto -> WhatsApp (+ planilla si ENDPOINT tiene la URL del Apps Script)
+const WHATSAPP = '5491135853727';
+const ENDPOINT = '';  // URL /exec del Apps Script (apps_script_contacto.gs); vacío = solo WhatsApp
+const fc = document.getElementById('fc');
+fc.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const err = document.getElementById('f-err'); err.textContent = '';
+  const d = Object.fromEntries(new FormData(fc).entries());
+  if (!d.Nombre.trim() || !d.WhatsApp.trim() || !d.Interes) { err.textContent = 'Completá nombre, WhatsApp y qué te interesa.'; return; }
+  if (d.WhatsApp.replace(/\D/g, '').length < 8) { err.textContent = 'Revisá el número de WhatsApp.'; return; }
+  if (!document.getElementById('f-ok').checked) { err.textContent = 'Necesitamos tu OK para contactarte.'; return; }
+  const txt = `Hola, soy ${d.Nombre.trim()} y vengo de la web.\nMe interesa: ${d.Interes}` +
+    (d.Opera ? `\nOpero: ${d.Opera}` : '') + (d.Cuenta ? `\nCuenta: ${d.Cuenta}` : '') +
+    (d.Mensaje.trim() ? `\n\n${d.Mensaje.trim()}` : '') + (d.Email ? `\n\nMail: ${d.Email}` : '');
+  const url = `https://wa.me/${WHATSAPP}?text=` + encodeURIComponent(txt.slice(0, 3000));
+  if (ENDPOINT) { try { fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify(Object.assign({Fecha: new Date().toISOString(), Origen: 'web'}, d))}); } catch (e) {} }
+  document.getElementById('f-wa-link').href = url;
+  document.getElementById('f-ok-msg').hidden = false;
+  window.open(url, '_blank', 'noopener');
+});
 </script>
 </body>
 </html>
