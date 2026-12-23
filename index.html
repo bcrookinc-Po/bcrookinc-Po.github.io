@@ -8,6 +8,7 @@
 <meta property="og:title" content="EA Trading Solution — Bots para MT5 medidos con datos reales">
 <meta property="og:description" content="Resultados de backtest con ticks reales, mes a mes, con la caída máxima a la vista. Sin promesas.">
 <meta name="theme-color" content="#16161e">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -35,7 +36,8 @@ section{padding:64px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:20;background:rgba(22,22,30,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{font-weight:700;letter-spacing:.02em;text-decoration:none}
+.logo{font-weight:700;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo img{display:block}
 .logo b{color:var(--oro)}
 nav ul{display:flex;gap:22px;list-style:none;font-size:.9rem;color:var(--dim)}
 nav ul a{text-decoration:none} nav ul a:hover{color:var(--txt)}
@@ -227,12 +229,22 @@ footer p+p{margin-top:8px}
 .wa{animation:flota 3s ease-in-out infinite}
 @keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}#tabla.pre td{opacity:1;transform:none}}
+
+/* NAVIDAD 2026 (sacar después del 06/01/2027) */
+.guirnalda{height:6px;background:repeating-linear-gradient(90deg,#F23645 0 14px,transparent 14px 22px,#1D9E75 22px 36px,transparent 36px 44px,#C9A227 44px 58px,transparent 58px 66px);opacity:.85}
+.sorteo-banda{background:linear-gradient(90deg,rgba(242,54,69,.14),rgba(201,162,39,.16),rgba(29,158,117,.14));border-bottom:1px solid var(--line);font-size:.92rem;text-align:center;padding:10px 16px}
+.sorteo-banda a{color:var(--oro);font-weight:600}
+.gorro{position:relative}
+.gorro::before{content:"";position:absolute;left:-3px;top:-11px;width:22px;height:16px;background:#F23645;clip-path:polygon(0 100%,100% 100%,70% 0);transform:rotate(-18deg);border-radius:2px}
+.gorro::after{content:"";position:absolute;left:-6px;top:3px;width:26px;height:6px;background:#ecebf2;border-radius:4px;transform:rotate(-18deg)}
+#nieve{position:fixed;inset:0;pointer-events:none;z-index:15}
+@media (prefers-reduced-motion:reduce){#nieve{display:none}}
 </style>
 </head>
 <body>
 
 <nav><div class="wrap">
-  <a class="logo" href="#inicio">EA <b>Trading</b> Solution</a>
+  <a class="logo" href="#inicio"><span class="gorro"><img src="img/logo.svg" alt="" width="34" height="34"></span>EA <b>Trading</b> Solution</a>
   <ul>
     <li><a href="#cartera">Resultados</a></li>
     <li><a href="#repeticion">Repetición</a></li>
@@ -244,6 +256,17 @@ footer p+p{margin-top:8px}
   </ul>
   <a class="btn btn-oro" href="#contacto">Contacto</a>
 </div></nav>
+<!-- NAVIDAD 2026 -->
+<div class="guirnalda"></div>
+<div class="sorteo-banda">🎄 <b>Sorteo de Navidad:</b> 60 días gratis del bot de Nasdaq y Oro, configurado para tu cuenta. Participá en Instagram hasta el 5/1 · <a href="sorteo.html">Bases y condiciones</a></div>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<script>
+(function(){const c=document.getElementById('nieve');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const x=c.getContext('2d');let W,H,F=[];
+function r(){W=c.width=innerWidth;H=c.height=innerHeight;F=Array.from({length:Math.min(70,Math.round(W/18))},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2,v:.3+Math.random()*.7,d:Math.random()*6}))}
+r();addEventListener('resize',r);
+(function t(){x.clearRect(0,0,W,H);x.fillStyle='rgba(236,235,242,.55)';for(const f of F){f.y+=f.v;f.x+=Math.sin((f.y+f.d*40)/60)*.35;if(f.y>H){f.y=-4;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}requestAnimationFrame(t)})();})();
+</script>
+<!-- /NAVIDAD 2026 -->
 <div class="cinta"><div class="tv" id="tv-cinta"></div></div>
 
 <header class="hero" id="inicio"><div class="wrap">
